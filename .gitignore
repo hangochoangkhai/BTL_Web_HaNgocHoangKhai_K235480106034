@@ -1,0 +1,7 @@
+# Không đẩy file chứa token bí mật lên GitHub Public
+.env
+
+# File hệ điều hành & editor
+.DS_Store
+Thumbs.db
+*.log

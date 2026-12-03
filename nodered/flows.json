@@ -1,0 +1,107 @@
+[
+    {
+        "id": "tab_qldiem_01",
+        "type": "tab",
+        "label": "API Quản lý điểm sinh viên",
+        "disabled": false,
+        "info": "RESTful API quản lý và thống kê điểm sinh viên sử dụng http in, function, http response."
+    },
+    {
+        "id": "node_http_get_diem",
+        "type": "http in",
+        "z": "tab_qldiem_01",
+        "name": "GET /api/diem",
+        "url": "/api/diem",
+        "method": "get",
+        "upload": false,
+        "skipBodyParsing": false,
+        "swaggerDoc": "",
+        "x": 160,
+        "y": 140,
+        "wires": [
+            [
+                "node_fn_get_diem"
+            ]
+        ]
+    },
+    {
+        "id": "node_fn_get_diem",
+        "type": "function",
+        "z": "tab_qldiem_01",
+        "name": "Thuật toán tính điểm & thống kê",
+        "func": "const MAC_DINH = [\n    { ma_sv: \"K235480106034\", ho_ten: \"Hà Ngọc Hoàng Khải\", lop: \"K59.KMT\", diem_cc: 9.5, diem_gk: 8.5, diem_ck: 9.0 },\n    { ma_sv: \"K235480106001\", ho_ten: \"Nguyễn Văn An\", lop: \"K59.KMT\", diem_cc: 9.0, diem_gk: 7.5, diem_ck: 8.0 },\n    { ma_sv: \"K235480106012\", ho_ten: \"Trần Thị Bình\", lop: \"K59.KMT\", diem_cc: 8.0, diem_gk: 6.5, diem_ck: 7.0 },\n    { ma_sv: \"K235480106025\", ho_ten: \"Lê Minh Cường\", lop: \"K59.KMT\", diem_cc: 7.0, diem_gk: 5.0, diem_ck: 4.5 },\n    { ma_sv: \"K235480106039\", ho_ten: \"Phạm Thu Hà\", lop: \"K59.KMT\", diem_cc: 6.0, diem_gk: 3.5, diem_ck: 3.0 }\n];\n\nlet dsGoc = global.get(\"dssv\");\nif (!Array.isArray(dsGoc) || dsGoc.length === 0) {\n    dsGoc = MAC_DINH.map(item => ({ ...item }));\n    global.set(\"dssv\", dsGoc);\n}\n\nfunction tinhKetQua(sv) {\n    const cc = Number(sv.diem_cc);\n    const gk = Number(sv.diem_gk);\n    const ck = Number(sv.diem_ck);\n    const diem_tk = Math.round((cc * 0.1 + gk * 0.3 + ck * 0.6) * 100) / 100;\n\n    let diem_chu = \"F\";\n    let diem_he4 = 0.0;\n    let xep_loai = \"Kém (Học lại)\";\n    let ma_xep_loai = \"Kem\";\n\n    if (diem_tk >= 9.0) {\n        diem_chu = \"A+\"; diem_he4 = 4.0; xep_loai = \"Xuất sắc\"; ma_xep_loai = \"XuatSac\";\n    } else if (diem_tk >= 8.5) {\n        diem_chu = \"A\"; diem_he4 = 4.0; xep_loai = \"Giỏi\"; ma_xep_loai = \"Gioi\";\n    } else if (diem_tk >= 8.0) {\n        diem_chu = \"B+\"; diem_he4 = 3.5; xep_loai = \"Giỏi\"; ma_xep_loai = \"Gioi\";\n    } else if (diem_tk >= 7.0) {\n        diem_chu = \"B\"; diem_he4 = 3.0; xep_loai = \"Khá\"; ma_xep_loai = \"Kha\";\n    } else if (diem_tk >= 6.5) {\n        diem_chu = \"C+\"; diem_he4 = 2.5; xep_loai = \"Trung bình\"; ma_xep_loai = \"TrungBinh\";\n    } else if (diem_tk >= 5.5) {\n        diem_chu = \"C\"; diem_he4 = 2.0; xep_loai = \"Trung bình\"; ma_xep_loai = \"TrungBinh\";\n    } else if (diem_tk >= 5.0) {\n        diem_chu = \"D+\"; diem_he4 = 1.5; xep_loai = \"Trung bình yếu\"; ma_xep_loai = \"Yeu\";\n    } else if (diem_tk >= 4.0) {\n        diem_chu = \"D\"; diem_he4 = 1.0; xep_loai = \"Trung bình yếu\"; ma_xep_loai = \"Yeu\";\n    }\n\n    return {\n        ...sv,\n        diem_cc: cc,\n        diem_gk: gk,\n        diem_ck: ck,\n        diem_tk,\n        diem_chu,\n        diem_he4,\n        xep_loai,\n        ma_xep_loai,\n        trang_thai: diem_tk >= 4.0 ? \"Đạt\" : \"Học lại\"\n    };\n}\n\nconst dsDaTinh = dsGoc.map(tinhKetQua);\n\nconst query = msg.req && msg.req.query ? msg.req.query : {};\nconst tuKhoa = (query.q || \"\").trim().toLowerCase();\nconst locXepLoai = (query.xeploai || \"\").trim();\nconst sapXep = (query.sort || \"desc\").toLowerCase();\n\nlet ketQua = dsDaTinh.filter(sv => {\n    const khopTuKhoa = !tuKhoa ||\n        sv.ho_ten.toLowerCase().includes(tuKhoa) ||\n        sv.ma_sv.toLowerCase().includes(tuKhoa);\n    const khopXepLoai = !locXepLoai || locXepLoai === \"all\" || sv.ma_xep_loai === locXepLoai;\n    return khopTuKhoa && khopXepLoai;\n});\n\nketQua.sort((a, b) => sapXep === \"asc\" ? a.diem_tk - b.diem_tk : b.diem_tk - a.diem_tk);\n\nconst tongSv = ketQua.length;\nconst soDat = ketQua.filter(sv => sv.diem_tk >= 4.0).length;\nconst soHocLai = tongSv - soDat;\nconst tongDiem = ketQua.reduce((sum, sv) => sum + sv.diem_tk, 0);\nconst diemTbLop = tongSv > 0 ? Math.round((tongDiem / tongSv) * 100) / 100 : 0;\nconst diemCaoNhat = tongSv > 0 ? Math.max(...ketQua.map(sv => sv.diem_tk)) : 0;\nconst thuKhoa = tongSv > 0 ? ketQua.reduce((best, cur) => cur.diem_tk > best.diem_tk ? cur : best, ketQua[0]).ho_ten : \"-\";\n\nmsg.headers = { \"Content-Type\": \"application/json; charset=utf-8\" };\nmsg.payload = {\n    ok: 1,\n    msg: \"Thành công\",\n    cong_thuc: \"DiemTK = 0.1*CC + 0.3*GK + 0.6*CK\",\n    thong_ke: {\n        tong_sv: tongSv,\n        so_dat: soDat,\n        so_hoc_lai: soHocLai,\n        ty_le_dat: tongSv > 0 ? Math.round((soDat / tongSv) * 1000) / 10 : 0,\n        diem_tb_lop: diemTbLop,\n        diem_cao_nhat: diemCaoNhat,\n        thu_khoa: thuKhoa\n    },\n    dssv: ketQua\n};\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 450,
+        "y": 140,
+        "wires": [
+            [
+                "node_http_res_get"
+            ]
+        ]
+    },
+    {
+        "id": "node_http_res_get",
+        "type": "http response",
+        "z": "tab_qldiem_01",
+        "name": "Trả JSON GET",
+        "statusCode": "200",
+        "headers": {},
+        "x": 740,
+        "y": 140,
+        "wires": []
+    },
+    {
+        "id": "node_http_post_diem",
+        "type": "http in",
+        "z": "tab_qldiem_01",
+        "name": "POST /api/diem",
+        "url": "/api/diem",
+        "method": "post",
+        "upload": false,
+        "skipBodyParsing": false,
+        "swaggerDoc": "",
+        "x": 160,
+        "y": 240,
+        "wires": [
+            [
+                "node_fn_post_diem"
+            ]
+        ]
+    },
+    {
+        "id": "node_fn_post_diem",
+        "type": "function",
+        "z": "tab_qldiem_01",
+        "name": "Kiểm tra & Lưu điểm sinh viên",
+        "func": "const MAC_DINH = [\n    { ma_sv: \"K235480106034\", ho_ten: \"Hà Ngọc Hoàng Khải\", lop: \"K59.KMT\", diem_cc: 9.5, diem_gk: 8.5, diem_ck: 9.0 },\n    { ma_sv: \"K235480106001\", ho_ten: \"Nguyễn Văn An\", lop: \"K59.KMT\", diem_cc: 9.0, diem_gk: 7.5, diem_ck: 8.0 },\n    { ma_sv: \"K235480106012\", ho_ten: \"Trần Thị Bình\", lop: \"K59.KMT\", diem_cc: 8.0, diem_gk: 6.5, diem_ck: 7.0 },\n    { ma_sv: \"K235480106025\", ho_ten: \"Lê Minh Cường\", lop: \"K59.KMT\", diem_cc: 7.0, diem_gk: 5.0, diem_ck: 4.5 },\n    { ma_sv: \"K235480106039\", ho_ten: \"Phạm Thu Hà\", lop: \"K59.KMT\", diem_cc: 6.0, diem_gk: 3.5, diem_ck: 3.0 }\n];\n\nconst body = msg.payload || {};\nconst ma_sv = String(body.ma_sv || \"\").trim().toUpperCase();\nconst ho_ten = String(body.ho_ten || \"\").trim();\nconst lop = String(body.lop || \"K59.KMT\").trim();\nconst diem_cc = Number(body.diem_cc);\nconst diem_gk = Number(body.diem_gk);\nconst diem_ck = Number(body.diem_ck);\n\nfunction hopLe(n) {\n    return Number.isFinite(n) && n >= 0 && n <= 10;\n}\n\nmsg.headers = { \"Content-Type\": \"application/json; charset=utf-8\" };\n\nif (!ma_sv || !ho_ten || !hopLe(diem_cc) || !hopLe(diem_gk) || !hopLe(diem_ck)) {\n    msg.statusCode = 400;\n    msg.payload = {\n        ok: 0,\n        msg: \"Dữ liệu không hợp lệ. Vui lòng nhập mã SV, họ tên và điểm trong khoảng 0 - 10.\"\n    };\n    return msg;\n}\n\nlet dsGoc = global.get(\"dssv\");\nif (!Array.isArray(dsGoc) || dsGoc.length === 0) {\n    dsGoc = MAC_DINH.map(item => ({ ...item }));\n}\n\nconst svMoi = { ma_sv, ho_ten, lop, diem_cc, diem_gk, diem_ck };\nconst viTri = dsGoc.findIndex(item => item.ma_sv.toUpperCase() === ma_sv);\nif (viTri >= 0) {\n    dsGoc[viTri] = svMoi;\n} else {\n    dsGoc.push(svMoi);\n}\n\nglobal.set(\"dssv\", dsGoc);\n\nconst diem_tk = Math.round((diem_cc * 0.1 + diem_gk * 0.3 + diem_ck * 0.6) * 100) / 100;\nmsg.statusCode = 200;\nmsg.payload = {\n    ok: 1,\n    msg: viTri >= 0 ? \"Đã cập nhật điểm sinh viên thành công\" : \"Đã thêm sinh viên mới thành công\",\n    sinh_vien: {\n        ...svMoi,\n        diem_tk\n    }\n};\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 450,
+        "y": 240,
+        "wires": [
+            [
+                "node_http_res_post"
+            ]
+        ]
+    },
+    {
+        "id": "node_http_res_post",
+        "type": "http response",
+        "z": "tab_qldiem_01",
+        "name": "Trả JSON POST",
+        "statusCode": "",
+        "headers": {},
+        "x": 740,
+        "y": 240,
+        "wires": []
+    }
+]

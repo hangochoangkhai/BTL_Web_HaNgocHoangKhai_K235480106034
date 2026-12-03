@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Website 2 - Hồ Sơ Sinh Viên &amp; Kiến Trúc Hạ Tầng</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            background: #f8fafc;
+            color: #0f172a;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 28px 16px 48px;
+        }
+
+        .banner {
+            background: linear-gradient(135deg, #0f766e, #0d9488);
+            color: #ffffff;
+            padding: 28px;
+            border-radius: 14px;
+            margin-bottom: 22px;
+            box-shadow: 0 10px 25px rgba(15, 118, 110, 0.2);
+        }
+
+        .banner h1 {
+            margin: 0 0 8px;
+            font-size: 1.65rem;
+        }
+
+        .banner p {
+            margin: 0;
+            opacity: 0.94;
+        }
+
+        .card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 20px 24px;
+            margin-bottom: 18px;
+        }
+
+        .card h2 {
+            margin: 0 0 14px;
+            color: #0f766e;
+            font-size: 1.18rem;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 12px;
+        }
+
+        .info-item {
+            background: #f1f5f9;
+            padding: 12px 14px;
+            border-radius: 8px;
+        }
+
+        .info-item span {
+            display: block;
+            font-size: 0.82rem;
+            color: #475569;
+        }
+
+        .info-item strong {
+            font-size: 1rem;
+            color: #0f172a;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.94rem;
+        }
+
+        th,
+        td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: left;
+        }
+
+        th {
+            background: #f8fafc;
+            color: #475569;
+        }
+
+        .pill {
+            display: inline-block;
+            background: #ccfbf1;
+            color: #115e59;
+            padding: 2px 10px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header class="banner">
+            <h1>WEBSITE 2: TRANG THÔNG TIN HỆ THỐNG &amp; SINH VIÊN</h1>
+            <p>Website độc lập thứ hai vận hành trên cùng cụm Nginx Virtual Host &amp; Cloudflare Tunnel</p>
+        </header>
+
+        <section class="card">
+            <h2>Thông tin sinh viên thực hiện</h2>
+            <div class="info-grid">
+                <div class="info-item">
+                    <span>Họ và tên</span>
+                    <strong>Hà Ngọc Hoàng Khải</strong>
+                </div>
+                <div class="info-item">
+                    <span>Mã sinh viên</span>
+                    <strong>K235480106034</strong>
+                </div>
+                <div class="info-item">
+                    <span>Lớp</span>
+                    <strong>K59.KMT</strong>
+                </div>
+                <div class="info-item">
+                    <span>Tên học phần</span>
+                    <strong>Lập trình Web</strong>
+                </div>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>Danh sách dịch vụ Microservices đang triển khai</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Dịch vụ</th>
+                        <th>Container</th>
+                        <th>Vai trò trong hệ thống</th>
+                        <th>Trạng thái</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Nginx</strong></td>
+                        <td><code>btl_nginx</code></td>
+                        <td>Web Server &amp; Reverse Proxy đa tên miền (Website 1, Website 2, /api/)</td>
+                        <td><span class="pill">Hoạt động</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Node-RED</strong></td>
+                        <td><code>btl_nodered</code></td>
+                        <td>Backend RESTful API quản lý &amp; thống kê điểm sinh viên</td>
+                        <td><span class="pill">Hoạt động</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>MariaDB</strong></td>
+                        <td><code>btl_mariadb</code></td>
+                        <td>Hệ quản trị cơ sở dữ liệu lưu trữ bảng điểm</td>
+                        <td><span class="pill">Hoạt động</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>phpMyAdmin</strong></td>
+                        <td><code>btl_phpmyadmin</code></td>
+                        <td>Giao diện quản trị cơ sở dữ liệu MariaDB</td>
+                        <td><span class="pill">Hoạt động</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Cloudflared</strong></td>
+                        <td><code>btl_cloudflared</code></td>
+                        <td>Cloudflare Tunnel định tuyến tên miền thật ra Internet</td>
+                        <td><span class="pill">Hoạt động</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+    </div>
+</body>
+
+</html>

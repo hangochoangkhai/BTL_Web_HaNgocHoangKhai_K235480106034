@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Website 1 - Quản Lý Điểm Sinh Viên | Hà Ngọc Hoàng Khải</title>
+    <style>
+        :root {
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --primary: #1d4ed8;
+            --primary-dark: #1e40af;
+            --text: #0f172a;
+            --muted: #475569;
+            --border: #e2e8f0;
+            --success: #15803d;
+            --success-bg: #dcfce7;
+            --danger: #b91c1c;
+            --danger-bg: #fee2e2;
+            --warn: #b45309;
+            --warn-bg: #fef3c7;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 24px 16px 48px;
+        }
+
+        .hero {
+            background: linear-gradient(135deg, #1e3a8a, #2563eb);
+            color: #ffffff;
+            border-radius: 14px;
+            padding: 24px 28px;
+            box-shadow: 0 10px 25px rgba(30, 58, 138, 0.2);
+            margin-bottom: 20px;
+        }
+
+        .hero h1 {
+            margin: 0 0 8px;
+            font-size: 1.65rem;
+        }
+
+        .hero p {
+            margin: 0 0 16px;
+            opacity: 0.92;
+        }
+
+        .student-meta {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.14);
+            padding: 14px 16px;
+            border-radius: 10px;
+            font-size: 0.95rem;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+        }
+
+        .card h2 {
+            margin: 0 0 14px;
+            font-size: 1.15rem;
+            color: var(--primary-dark);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        .stat-box {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--muted);
+            margin-bottom: 4px;
+        }
+
+        .stat-value {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+        }
+
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        input,
+        select,
+        button {
+            font-family: inherit;
+            font-size: 0.94rem;
+            padding: 9px 12px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+        }
+
+        input,
+        select {
+            background: #fff;
+            color: var(--text);
+        }
+
+        .toolbar input[type="text"] {
+            flex: 1 1 220px;
+        }
+
+        button {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+
+        button:hover {
+            background: var(--primary-dark);
+        }
+
+        button.secondary {
+            background: #334155;
+        }
+
+        button.secondary:hover {
+            background: #1e293b;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            align-items: end;
+        }
+
+        .field label {
+            display: block;
+            font-size: 0.84rem;
+            color: var(--muted);
+            margin-bottom: 4px;
+            font-weight: 600;
+        }
+
+        .field input {
+            width: 100%;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.94rem;
+        }
+
+        th,
+        td {
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border);
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        th {
+            background: #f8fafc;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
+
+        .badge-pass {
+            background: var(--success-bg);
+            color: var(--success);
+        }
+
+        .badge-fail {
+            background: var(--danger-bg);
+            color: var(--danger);
+        }
+
+        .badge-warn {
+            background: var(--warn-bg);
+            color: var(--warn);
+        }
+
+        .status-msg {
+            margin: 8px 0 0;
+            font-size: 0.92rem;
+            color: var(--muted);
+        }
+
+        pre {
+            background: #0f172a;
+            color: #e2e8f0;
+            padding: 14px;
+            border-radius: 10px;
+            overflow-x: auto;
+            font-size: 0.84rem;
+            margin: 0;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header class="hero">
+            <h1>WEBSITE 1: HỆ THỐNG QUẢN LÝ ĐIỂM SINH VIÊN</h1>
+            <p>Triển khai trên Docker Compose + Nginx Reverse Proxy + Node-RED RESTful API + Cloudflare Tunnel</p>
+            <div class="student-meta">
+                <div><strong>Họ và tên:</strong> Hà Ngọc Hoàng Khải</div>
+                <div><strong>Mã sinh viên:</strong> K235480106034</div>
+                <div><strong>Lớp:</strong> K59.KMT</div>
+                <div><strong>Tên học phần:</strong> Lập trình Web</div>
+            </div>
+        </header>
+
+        <section class="stats-grid" aria-label="Thống kê lớp">
+            <div class="stat-box">
+                <div class="stat-label">Tổng số sinh viên</div>
+                <div class="stat-value" id="stat-total">-</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Điểm TB cả lớp</div>
+                <div class="stat-value" id="stat-avg">-</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Tỷ lệ Đạt</div>
+                <div class="stat-value" id="stat-pass">-</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Điểm cao nhất</div>
+                <div class="stat-value" id="stat-max">-</div>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>Thêm / Cập nhật điểm sinh viên (POST /api/diem)</h2>
+            <form id="grade-form" class="form-grid">
+                <div class="field">
+                    <label for="ma_sv">Mã sinh viên</label>
+                    <input id="ma_sv" type="text" placeholder="VD: K235480106099" required>
+                </div>
+                <div class="field">
+                    <label for="ho_ten">Họ và tên</label>
+                    <input id="ho_ten" type="text" placeholder="VD: Nguyễn Minh Tuấn" required>
+                </div>
+                <div class="field">
+                    <label for="diem_cc">Chuyên cần (10%)</label>
+                    <input id="diem_cc" type="number" min="0" max="10" step="0.1" value="9" required>
+                </div>
+                <div class="field">
+                    <label for="diem_gk">Giữa kỳ (30%)</label>
+                    <input id="diem_gk" type="number" min="0" max="10" step="0.1" value="8" required>
+                </div>
+                <div class="field">
+                    <label for="diem_ck">Cuối kỳ (60%)</label>
+                    <input id="diem_ck" type="number" min="0" max="10" step="0.1" value="8.5" required>
+                </div>
+                <div>
+                    <button type="submit" style="width: 100%;">Lưu &amp; Tính điểm</button>
+                </div>
+            </form>
+            <p class="status-msg" id="form-status">Công thức API: Điểm TK = 0.1 × CC + 0.3 × GK + 0.6 × CK</p>
+        </section>
+
+        <section class="card">
+            <h2>Bảng điểm sinh viên (GET /api/diem qua Nginx Reverse Proxy)</h2>
+            <div class="toolbar">
+                <input id="search-input" type="text" placeholder="Tìm theo họ tên hoặc mã sinh viên...">
+                <select id="filter-rank">
+                    <option value="all">Tất cả xếp loại</option>
+                    <option value="XuatSac">Xuất sắc</option>
+                    <option value="Gioi">Giỏi</option>
+                    <option value="Kha">Khá</option>
+                    <option value="TrungBinh">Trung bình</option>
+                    <option value="Yeu">Trung bình yếu</option>
+                    <option value="Kem">Kém (Học lại)</option>
+                </select>
+                <select id="sort-order">
+                    <option value="desc">Điểm giảm dần</option>
+                    <option value="asc">Điểm tăng dần</option>
+                </select>
+                <button type="button" id="btn-load">Tải dữ liệu từ API</button>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>STT</th>
+                            <th>Mã SV</th>
+                            <th>Họ và tên</th>
+                            <th>Lớp</th>
+                            <th>CC</th>
+                            <th>GK</th>
+                            <th>CK</th>
+                            <th>Tổng kết</th>
+                            <th>Điểm chữ</th>
+                            <th>Hệ 4</th>
+                            <th>Xếp loại</th>
+                            <th>Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody id="student-tbody">
+                        <tr>
+                            <td colspan="12">Đang tải dữ liệu...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="status-msg" id="api-status"></p>
+        </section>
+
+        <section class="card">
+            <h2>Dữ liệu JSON phản hồi thực tế từ Node-RED API</h2>
+            <pre id="json-preview">{}</pre>
+        </section>
+    </div>
+
+    <script>
+        const tbody = document.getElementById("student-tbody");
+        const apiStatus = document.getElementById("api-status");
+        const formStatus = document.getElementById("form-status");
+        const jsonPreview = document.getElementById("json-preview");
+
+        const searchInput = document.getElementById("search-input");
+        const filterRank = document.getElementById("filter-rank");
+        const sortOrder = document.getElementById("sort-order");
+
+        function taoCell(text) {
+            const td = document.createElement("td");
+            td.textContent = text;
+            return td;
+        }
+
+        function renderTable(data) {
+            const tk = data.thong_ke || {};
+            document.getElementById("stat-total").textContent = tk.tong_sv ?? 0;
+            document.getElementById("stat-avg").textContent = tk.diem_tb_lop ?? 0;
+            document.getElementById("stat-pass").textContent = (tk.ty_le_dat ?? 0) + "%";
+            document.getElementById("stat-max").textContent = tk.diem_cao_nhat ?? 0;
+
+            tbody.innerHTML = "";
+            const dssv = Array.isArray(data.dssv) ? data.dssv : [];
+
+            if (dssv.length === 0) {
+                const tr = document.createElement("tr");
+                const td = document.createElement("td");
+                td.colSpan = 12;
+                td.textContent = "Không có sinh viên nào phù hợp với điều kiện lọc.";
+                tr.appendChild(td);
+                tbody.appendChild(tr);
+                return;
+            }
+
+            dssv.forEach((sv, idx) => {
+                const tr = document.createElement("tr");
+                tr.appendChild(taoCell(String(idx + 1)));
+                tr.appendChild(taoCell(sv.ma_sv));
+                tr.appendChild(taoCell(sv.ho_ten));
+                tr.appendChild(taoCell(sv.lop));
+                tr.appendChild(taoCell(sv.diem_cc));
+                tr.appendChild(taoCell(sv.diem_gk));
+                tr.appendChild(taoCell(sv.diem_ck));
+
+                const tdTk = taoCell(sv.diem_tk);
+                tdTk.style.fontWeight = "700";
+                tr.appendChild(tdTk);
+
+                tr.appendChild(taoCell(sv.diem_chu));
+                tr.appendChild(taoCell(sv.diem_he4));
+                tr.appendChild(taoCell(sv.xep_loai));
+
+                const tdStatus = document.createElement("td");
+                const badge = document.createElement("span");
+                badge.className = "badge " + (sv.trang_thai === "Đạt" ? "badge-pass" : "badge-fail");
+                badge.textContent = sv.trang_thai;
+                tdStatus.appendChild(badge);
+                tr.appendChild(tdStatus);
+
+                tbody.appendChild(tr);
+            });
+        }
+
+        async function taiDanhSach() {
+            const params = new URLSearchParams({
+                q: searchInput.value.trim(),
+                xeploai: filterRank.value,
+                sort: sortOrder.value
+            });
+
+            const endpoint = "/api/diem?" + params.toString();
+            apiStatus.textContent = "Đang gọi API: " + endpoint;
+
+            try {
+                const response = await fetch(endpoint);
+                if (!response.ok) {
+                    throw new Error("HTTP " + response.status);
+                }
+                const data = await response.json();
+                renderTable(data);
+                jsonPreview.textContent = JSON.stringify(data, null, 2);
+                apiStatus.textContent = "Trạng thái: " + data.msg + " (Endpoint: " + endpoint + ")";
+            } catch (error) {
+                apiStatus.textContent = "Lỗi khi gọi API: " + error.message;
+                console.error(error);
+            }
+        }
+
+        document.getElementById("grade-form").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const payload = {
+                ma_sv: document.getElementById("ma_sv").value,
+                ho_ten: document.getElementById("ho_ten").value,
+                lop: "K59.KMT",
+                diem_cc: Number(document.getElementById("diem_cc").value),
+                diem_gk: Number(document.getElementById("diem_gk").value),
+                diem_ck: Number(document.getElementById("diem_ck").value)
+            };
+
+            try {
+                const response = await fetch("/api/diem", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+                const data = await response.json();
+                if (!response.ok || data.ok !== 1) {
+                    formStatus.textContent = "Lỗi: " + (data.msg || "Không thể lưu điểm");
+                    return;
+                }
+                formStatus.textContent = data.msg + " — Điểm tổng kết: " + data.sinh_vien.diem_tk;
+                e.target.reset();
+                document.getElementById("diem_cc").value = "9";
+                document.getElementById("diem_gk").value = "8";
+                document.getElementById("diem_ck").value = "8.5";
+                await taiDanhSach();
+            } catch (error) {
+                formStatus.textContent = "Lỗi kết nối khi gửi POST /api/diem: " + error.message;
+            }
+        });
+
+        document.getElementById("btn-load").addEventListener("click", taiDanhSach);
+        filterRank.addEventListener("change", taiDanhSach);
+        sortOrder.addEventListener("change", taiDanhSach);
+        searchInput.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                taiDanhSach();
+            }
+        });
+
+        taiDanhSach();
+    </script>
+</body>
+
+</html>
